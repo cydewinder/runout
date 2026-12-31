@@ -1,0 +1,5 @@
+Django==5.2.20
+argon2-cffi
+gunicorn==27.0.1
+pillow==13.0.0
+psycopg[binary]==3.3.11

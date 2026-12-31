@@ -1,0 +1,30 @@
+{% extends "store/base.html" %}
+{% block title %}Payment | Runout Records{% endblock %}
+{% block content %}
+<div class="wrap checkout">
+  <section>
+    <h1>Payment</h1>
+    <p class="notice warning"><strong>Demo store: don't enter real card details.</strong> Leave the sample card as it is. No payment is taken.</p>
+    <form method="post">{% csrf_token %}{{ form.checkout_id }}
+      {# These inputs deliberately have no name attribute, so the browser never sends them. #}
+      <div class="field"><label for="card-name">Name on card</label><input id="card-name" value="Demo Customer" autocomplete="off" required></div>
+      <div class="field"><label for="card-number">Card number</label><input id="card-number" value="4242 4242 4242 4242" inputmode="numeric" maxlength="23" autocomplete="off" required></div>
+      <div class="pair">
+        <div class="field"><label for="card-expiry">Expiry</label><input id="card-expiry" value="12/34" inputmode="numeric" maxlength="7" autocomplete="off" required></div>
+        <div class="field"><label for="card-cvc">Security code</label><input id="card-cvc" value="123" inputmode="numeric" maxlength="4" autocomplete="off" required></div>
+      </div>
+      <button class="button wide">Pay ${{ total }}</button>
+    </form>
+  </section>
+  <aside class="summary">
+    <h2>Your order</h2>
+    <ul>
+      {% for line in lines %}<li><span>{{ line.quantity }} × {{ line.variant.album.title }}<small>{{ line.variant.name }}</small></span> <span class="price">${{ line.line_total }}</span></li>{% endfor %}
+    </ul>
+    <p class="total"><span>Total</span> <strong>${{ total }}</strong></p>
+    <h2>Shipping to</h2>
+    <address>{{ shipping.ship_name }}<br>{{ shipping.ship_line1 }}<br>{% if shipping.ship_line2 %}{{ shipping.ship_line2 }}<br>{% endif %}{{ shipping.ship_city }}, {{ shipping.ship_region }} {{ shipping.ship_postcode }}</address>
+    <p><a href="{% url 'checkout_shipping' %}">Change address</a></p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "store/base.html" %}
+{% block title %}Wishlist | Runout Records{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <h1>Wishlist</h1>
+  {% if items %}
+  <ul class="lines">
+    {% for item in items %}
+    <li>
+      {% if item.variant.album.cover %}<img src="{{ item.variant.album.cover.url }}" alt="" width="80" height="80">{% endif %}
+      <div>
+        <a href="{{ item.variant.album.get_absolute_url }}"><strong>{{ item.variant.album.title }}</strong></a>
+        <span>{{ item.variant.album.artist.name }}</span>
+        <span>{{ item.variant.name }}</span>
+        <div class="actions">
+          {% if item.variant.stock %}
+          <form method="post" action="{% url 'cart_add' item.variant.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'wishlist' %}"><button class="button">Add to cart</button></form>
+          {% else %}<span>Sold out</span>{% endif %}
+          <form method="post" action="{% url 'wishlist_toggle' item.variant.pk %}">{% csrf_token %}<button class="button quiet">Remove</button></form>
+        </div>
+      </div>
+      <span class="price">${{ item.variant.price }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nothing saved yet. Open a record and choose “Save to wishlist”.</p>
+  {% endif %}
+</section>
+{% endblock %}

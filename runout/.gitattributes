@@ -1,0 +1,3 @@
+# Keep Linux line endings even when committing from Windows, or setup.sh breaks.
+* text=auto eol=lf
+*.woff2 binary

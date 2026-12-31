@@ -1,0 +1,17 @@
+{% extends "store/base.html" %}
+{% block title %}Order {{ order.short_number }} | Runout Records{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <h1>Order {{ order.short_number }}</h1>
+  <p class="lead">{{ order.get_status_display }}. Placed {{ order.created_at|date:"F j, Y" }}, payment reference {{ order.payment_ref }}.</p>
+  <ul class="lines">
+    {% for item in order.items.all %}
+    <li><div><strong>{{ item.description }}</strong><span>{{ item.quantity }} at ${{ item.unit_price }}</span></div><span class="price">${{ item.line_total }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="total"><span>Total</span> <strong>${{ order.total }}</strong></p>
+  <h2>Shipping to</h2>
+  <address>{{ order.ship_name }}<br>{{ order.ship_line1 }}<br>{% if order.ship_line2 %}{{ order.ship_line2 }}<br>{% endif %}{{ order.ship_city }}, {{ order.ship_region }} {{ order.ship_postcode }}</address>
+  <p><a href="{% url 'orders' %}">All orders</a></p>
+</section>
+{% endblock %}

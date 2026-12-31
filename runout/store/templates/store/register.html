@@ -1,0 +1,14 @@
+{% extends "store/base.html" %}
+{% block title %}Sign up | Runout Records{% endblock %}
+{% block content %}
+<section class="wrap form-page">
+  <h1>Sign up</h1>
+  <p>Use a password of at least 12 characters that you don't use anywhere else.</p>
+  <form method="post">{% csrf_token %}
+    {% include "store/_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button wide">Sign up</button>
+  </form>
+  <p>Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a>.</p>
+</section>
+{% endblock %}

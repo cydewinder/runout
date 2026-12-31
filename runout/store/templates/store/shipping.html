@@ -1,0 +1,12 @@
+{% extends "store/base.html" %}
+{% block title %}Shipping | Runout Records{% endblock %}
+{% block content %}
+<section class="wrap form-page">
+  <h1>Where should it go?</h1>
+  <p>This is a demo, so nothing ships. A made-up address is fine.</p>
+  <form method="post">{% csrf_token %}
+    {% include "store/_fields.html" %}
+    <button class="button wide">Continue to payment</button>
+  </form>
+</section>
+{% endblock %}

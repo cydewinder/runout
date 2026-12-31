@@ -1,0 +1,22 @@
+# setup.sh replaces __DOMAIN__. Caddy gets and renews the TLS certificate itself.
+__DOMAIN__ {
+	encode gzip
+	request_body {
+		max_size 10MB
+	}
+	handle_path /static/* {
+		root * /var/lib/runout/static
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
+	handle_path /media/* {
+		root * /var/lib/runout/media
+		header Cache-Control "public, max-age=3600"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+	log
+}

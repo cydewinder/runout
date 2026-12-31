@@ -1,0 +1,29 @@
+[Unit]
+Description=Runout Records (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=runout
+Group=runout
+WorkingDirectory=/opt/runout
+EnvironmentFile=/etc/runout/runout.env
+ExecStart=/opt/runout/.venv/bin/gunicorn config.wsgi --bind 127.0.0.1:8000 --workers 2 --threads 4 --access-logfile - --no-control-socket
+Restart=always
+RestartSec=2
+
+# Limit what a compromised app process can do.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/runout/media
+# The app has no use for the instance's IAM credentials, so block the metadata service.
+IPAddressDeny=169.254.169.254 fd00:ec2::254
+
+[Install]
+WantedBy=multi-user.target

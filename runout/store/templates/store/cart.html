@@ -1,0 +1,35 @@
+{% extends "store/base.html" %}
+{% block title %}Cart | Runout Records{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <h1>Cart</h1>
+  {% if lines %}
+  <ul class="lines">
+    {% for line in lines %}
+    <li>
+      {% if line.variant.album.cover %}<img src="{{ line.variant.album.cover.url }}" alt="" width="80" height="80">{% endif %}
+      <div>
+        <a href="{{ line.variant.album.get_absolute_url }}"><strong>{{ line.variant.album.title }}</strong></a>
+        <span>{{ line.variant.album.artist.name }}</span>
+        <span>{{ line.variant.name }}, ${{ line.variant.price }} each</span>
+        <form class="quantity" method="post" action="{% url 'cart_update' line.pk %}">{% csrf_token %}
+          <label for="qty-{{ line.pk }}">Quantity</label>
+          <input id="qty-{{ line.pk }}" type="number" name="quantity" value="{{ line.quantity }}" min="0" max="10">
+          <button class="button quiet">Update</button>
+        </form>
+        <form method="post" action="{% url 'cart_update' line.pk %}">{% csrf_token %}
+          <input type="hidden" name="quantity" value="0">
+          <button class="link">Remove<span class="visually-hidden"> {{ line.variant.album.title }}</span></button>
+        </form>
+      </div>
+      <span class="price">${{ line.line_total }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="total"><span>Total</span> <strong>${{ total }}</strong></p>
+  <a class="button wide" href="{% url 'checkout_shipping' %}">{% if user.is_authenticated %}Check out{% else %}Log in to check out{% endif %}</a>
+  {% else %}
+  <p>Your cart is empty. <a href="{% url 'home' %}">Browse the shelf</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

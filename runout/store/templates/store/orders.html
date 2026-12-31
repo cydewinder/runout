@@ -1,0 +1,16 @@
+{% extends "store/base.html" %}
+{% block title %}Orders | Runout Records{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <h1>Orders</h1>
+  {% if orders %}
+  <ul class="lines">
+    {% for order in orders %}
+    <li><div><a href="{{ order.get_absolute_url }}"><strong>Order {{ order.short_number }}</strong></a><span>{{ order.created_at|date:"F j, Y" }}</span><span>{{ order.get_status_display }}</span></div><span class="price">${{ order.total }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>You haven't ordered anything yet. <a href="{% url 'home' %}">Browse the shelf</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "store/base.html" %}
+{% block title %}{{ album.title }} by {{ album.artist.name }} | Runout Records{% endblock %}
+{% block content %}
+<article class="wrap album">
+  <div class="sleeve open">
+    <span class="disc p{{ album.palette }}" aria-hidden="true"></span>
+    {% if album.cover %}<img src="{{ album.cover.url }}" alt="Cover of {{ album.title }}" width="600" height="600">{% endif %}
+  </div>
+  <div>
+    <h1>{{ album.title }}</h1>
+    <p class="lead">{{ album.artist.name }}, {{ album.year }}</p>
+    <p>{{ album.description }}</p>
+    <p><a href="{% url 'home' %}?genre={{ album.genre|urlencode }}">More {{ album.genre }}</a></p>
+    <ul class="variants">
+      {% for variant in album.variants.all %}
+      <li>
+        <div>
+          <strong>{{ variant.name }}</strong>
+          <span>{% if variant.stock == 0 %}Sold out{% elif variant.stock <= 5 %}Only {{ variant.stock }} left{% else %}In stock{% endif %}</span>
+        </div>
+        <span class="price">${{ variant.price }}</span>
+        <div class="actions">
+          {% if variant.stock %}
+          <form method="post" action="{% url 'cart_add' variant.pk %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ album.get_absolute_url }}">
+            <button class="button">Add to cart</button>
+          </form>
+          {% endif %}
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'wishlist_toggle' variant.pk %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ album.get_absolute_url }}">
+            <button class="button quiet">{% if variant.pk in saved %}Remove from wishlist{% else %}Save to wishlist{% endif %}</button>
+          </form>
+          {% else %}
+          <a class="button quiet" href="{% url 'login' %}?next={{ album.get_absolute_url|urlencode }}">Log in to save</a>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "store/base.html" %}
+{% block content %}
+{% if shelf %}
+<section class="hero">
+  <h1>Pull something off the shelf</h1>
+  <ul class="shelf">
+    {% for album in shelf %}
+    <li><a class="spine p{{ album.palette }}" href="{{ album.get_absolute_url }}"><b>{{ album.title }}</b> <span>{{ album.artist.name }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="wrap">
+  <div class="browse">
+    <nav class="tabs" aria-label="Genres">
+      <a href="{% url 'home' %}" {% if not genre %}aria-current="page"{% endif %}>Everything</a>
+      {% for g in genres %}
+      <a href="?genre={{ g|urlencode }}" {% if g == genre %}aria-current="page"{% endif %}>{{ g }}</a>
+      {% endfor %}
+    </nav>
+    <form class="search" role="search">
+      <label class="visually-hidden" for="q">Search albums and artists</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Album or artist" maxlength="100">
+      <button class="button quiet">Search</button>
+    </form>
+  </div>
+
+  {% if shelf %}<h2 class="visually-hidden">All records</h2>{% else %}<h1>{% if query %}Results for “{{ query }}”{% else %}{{ genre }}{% endif %}</h1>{% endif %}
+
+  <ul class="grid">
+    {% for album in albums %}
+    <li>
+      <a class="record" href="{{ album.get_absolute_url }}">
+        <span class="sleeve">
+          <span class="disc p{{ album.palette }}" aria-hidden="true"></span>
+          {% if album.cover %}<img src="{{ album.cover.url }}" alt="" width="600" height="600" loading="lazy">{% endif %}
+        </span>
+        <strong>{{ album.title }}</strong>
+        <span>{{ album.artist.name }}</span>
+        <span>{% if album.in_stock %}From ${{ album.from_price }}{% else %}Sold out{% endif %}</span>
+      </a>
+    </li>
+    {% empty %}
+    <li class="empty">No records match. Try a shorter search, or <a href="{% url 'home' %}">browse everything</a>.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
